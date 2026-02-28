@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <title>Единое приложение жителя — Умный дом и район</title>
+    <meta
+      name="description"
+      content="Единое приложение жителя: умный дом, подъезд и дом, двор, инфраструктура района, консьерж, сервисы и коммуникации."
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="min-h-screen">
+    <div class="min-h-screen flex flex-col">
+      <header class="app-header sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="logo-mark">ЖК</div>
+            <div class="min-w-0">
+              <h1 class="app-name truncate">Единое приложение жителя</h1>
+              <p class="app-tagline hidden sm:block">Квартира, подъезд, двор, район — в одном месте</p>
+            </div>
+          </div>
+          <nav class="hidden lg:flex nav-pills">
+            <button data-tab="apartment" class="nav-tab-button">Квартира</button>
+            <button data-tab="building" class="nav-tab-button">Подъезд</button>
+            <button data-tab="yard" class="nav-tab-button">Двор</button>
+            <button data-tab="district" class="nav-tab-button">Район</button>
+            <button data-tab="ecosystem" class="nav-tab-button">Сервисы</button>
+            <button data-tab="overview" class="nav-tab-button">О комплексе</button>
+            <button data-tab="businesses" class="nav-tab-button">Коммерция</button>
+            <button data-tab="repairs" class="nav-tab-button">Ремонт</button>
+            <button data-tab="requests" class="nav-tab-button">Заявки</button>
+          </nav>
+        </div>
+      </header>
+
+      <nav class="bottom-nav md:hidden">
+        <div class="flex items-center justify-center gap-1 min-w-max mx-auto">
+          <button data-tab="apartment" class="nav-tab-button bottom-nav-button bottom-nav-button-active"><span class="icon">⌂</span><span>Квартира</span></button>
+          <button data-tab="building" class="nav-tab-button bottom-nav-button"><span class="icon">◉</span><span>Подъезд</span></button>
+          <button data-tab="yard" class="nav-tab-button bottom-nav-button"><span class="icon">◇</span><span>Двор</span></button>
+          <button data-tab="district" class="nav-tab-button bottom-nav-button"><span class="icon">▣</span><span>Район</span></button>
+          <button data-tab="ecosystem" class="nav-tab-button bottom-nav-button"><span class="icon">◆</span><span>Сервисы</span></button>
+          <button data-tab="overview" class="nav-tab-button bottom-nav-button"><span class="icon">◎</span><span>Комплекс</span></button>
+        </div>
+      </nav>
+
+      <main class="flex-1">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+          <!-- Уровень 1: Квартира — Умный дом -->
+          <section id="tab-apartment" class="tab-section space-y-5">
+            <header>
+              <p class="section-label">Уровень 1 · Квартира</p>
+              <h2 class="section-title mt-1">Умный дом</h2>
+              <p class="section-desc">Климат, освещение, безопасность, техника и сценарии жизни</p>
+            </header>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-violet-100 text-violet-600">🌡</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Климат</h3>
+                    <p class="card-subtitle">Кондиционер, тёплый пол, увлажнитель</p>
+                  </div>
+                </div>
+                <div class="mt-4 space-y-2">
+                  <div class="flex items-center justify-between text-sm text-slate-600"><span>Температура</span><span id="apartment-temp" class="font-semibold text-slate-900">22 °C</span></div>
+                  <input type="range" id="apartment-temp-slider" min="18" max="28" value="22" class="w-full">
+                  <div class="flex gap-2 pt-1"><button type="button" class="smart-btn smart-btn-on">Вкл</button><button type="button" class="smart-btn">Выкл</button></div>
+                </div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-amber-100 text-amber-700">💡</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Освещение</h3>
+                    <p class="card-subtitle">Комнаты, зоны, яркость</p>
+                  </div>
+                </div>
+                <div class="mt-4 space-y-2">
+                  <div class="flex items-center justify-between text-sm text-slate-600"><span>Гостиная</span><span class="apartment-light-status font-semibold text-amber-600">Вкл</span></div>
+                  <input type="range" min="0" max="100" value="80" class="apartment-light-slider w-full">
+                  <div class="flex gap-2 pt-1"><button type="button" class="smart-btn smart-btn-on">Вкл</button><button type="button" class="smart-btn">Выкл</button></div>
+                </div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-emerald-100 text-emerald-700">🔒</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Безопасность</h3>
+                    <p class="card-subtitle">Датчики, сигнализация, камеры</p>
+                  </div>
+                </div>
+                <div class="mt-4 space-y-2">
+                  <div class="flex items-center gap-2 text-sm text-slate-600"><span class="h-2 w-2 rounded-full bg-emerald-500"></span><span>Охрана включена</span></div>
+                  <div class="flex gap-2 pt-1"><button type="button" class="smart-btn smart-btn-on">На охрану</button><button type="button" class="smart-btn">Снять</button></div>
+                </div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-slate-100 text-slate-600">📺</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Техника</h3>
+                    <p class="card-subtitle">Бытовая техника и розетки</p>
+                  </div>
+                </div>
+                <div class="mt-4 space-y-2 text-sm text-slate-600">
+                  <label class="flex items-center justify-between py-1"><span>Розетка кухня</span><input type="checkbox" class="smart-toggle" checked></label>
+                  <label class="flex items-center justify-between py-1"><span>Стиральная машина</span><input type="checkbox" class="smart-toggle"></label>
+                </div>
+              </article>
+              <article class="smart-card sm:col-span-2 lg:col-span-1">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-indigo-100 text-indigo-600">🎬</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Сценарии жизни</h3>
+                    <p class="card-subtitle">Утро, вечер, уход, приход</p>
+                  </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <button type="button" class="scenario-btn">Утро</button>
+                  <button type="button" class="scenario-btn">Вечер</button>
+                  <button type="button" class="scenario-btn">Уход</button>
+                  <button type="button" class="scenario-btn">Приход</button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Уровень 2: Подъезд и дом -->
+          <section id="tab-building" class="tab-section hidden space-y-5">
+            <header>
+              <p class="section-label">Уровень 2 · Подъезд и дом</p>
+              <h2 class="section-title mt-1">Умный доступ, домофон, лифт</h2>
+              <p class="section-desc">Безопасность общих зон и управление общим имуществом</p>
+            </header>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-indigo-100 text-indigo-600">🚪</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Умный доступ</h3>
+                    <p class="card-subtitle">Открытие двери подъезда с телефона</p>
+                  </div>
+                </div>
+                <div class="mt-4"><button type="button" class="btn btn-primary w-full">Открыть дверь подъезда</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-sky-100 text-sky-600">📞</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Домофон</h3>
+                    <p class="card-subtitle">Видеозвонок, открытие гостю</p>
+                  </div>
+                </div>
+                <div class="mt-4 space-y-2 text-sm text-slate-600"><p>Последний вызов: —</p><button type="button" class="smart-btn">Открыть гостю</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-slate-100 text-slate-600">🛗</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Лифт</h3>
+                    <p class="card-subtitle">Вызов лифта на этаж</p>
+                  </div>
+                </div>
+                <div class="mt-4 flex items-center gap-2"><input type="number" min="1" max="25" value="5" placeholder="Этаж" class="input-field w-20"> <button type="button" class="btn btn-secondary">Вызвать</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-amber-100 text-amber-700">💡</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Освещение общих зон</h3>
+                    <p class="card-subtitle">Подъезд, колясочная, паркинг</p>
+                  </div>
+                </div>
+                <div class="mt-4 space-y-2 text-sm"><label class="flex items-center justify-between py-1"><span class="text-slate-600">Подъезд 1</span><input type="checkbox" class="smart-toggle" checked></label><label class="flex items-center justify-between py-1"><span class="text-slate-600">Паркинг</span><input type="checkbox" class="smart-toggle"></label></div>
+              </article>
+              <article class="smart-card sm:col-span-2">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-slate-100 text-slate-600">📹</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Безопасность общих зон</h3>
+                    <p class="card-subtitle">Видеонаблюдение, события</p>
+                  </div>
+                </div>
+                <div class="mt-4 rounded-lg bg-slate-50 border border-slate-200 p-3 text-sm text-slate-600">Камеры в подъезде и на парковке. Доступ к архиву по запросу в УК.</div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Уровень 3: Двор и придомовая территория -->
+          <section id="tab-yard" class="tab-section hidden space-y-5">
+            <header>
+              <p class="section-label">Уровень 3 · Двор и территория</p>
+              <h2 class="section-title mt-1">Парковка, безопасность, площадки, зарядки</h2>
+              <p class="section-desc">Придомовая территория и удобства во дворе</p>
+            </header>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-slate-100 text-slate-600">🅿</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Парковка</h3>
+                    <p class="card-subtitle">Места, гости, бронирование</p>
+                  </div>
+                </div>
+                <div class="mt-4 space-y-2 text-sm text-slate-600"><p>Ваше место: <strong id="yard-parking-place" class="text-slate-900">А-12</strong></p><button type="button" class="smart-btn">Добавить гостя</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-emerald-100 text-emerald-700">🔒</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Безопасность двора</h3>
+                    <p class="card-subtitle">Охрана, шлагбаум, камеры</p>
+                  </div>
+                </div>
+                <div class="mt-4 text-sm text-slate-600"><p class="mb-2">Шлагбаум: открыт по пропуску</p><button type="button" class="smart-btn">Открыть шлагбаум</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-amber-100 text-amber-700">💡</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Освещение двора</h3>
+                    <p class="card-subtitle">Фонари, режимы</p>
+                  </div>
+                </div>
+                <div class="mt-4 text-sm"><label class="flex items-center justify-between text-slate-600 py-1"><span>Ночной режим</span><input type="checkbox" class="smart-toggle" checked></label></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-amber-100 text-amber-700">🛝</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Детские площадки</h3>
+                    <p class="card-subtitle">Расписание, бронирование</p>
+                  </div>
+                </div>
+                <div class="mt-4 text-sm text-slate-600"><p class="mb-2">Площадка «Солнышко» — открыта</p><button type="button" class="smart-btn">Инфо</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-emerald-100 text-emerald-700">🔌</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Зарядки для транспорта</h3>
+                    <p class="card-subtitle">Электромобили, скутеры</p>
+                  </div>
+                </div>
+                <div class="mt-4 text-sm text-slate-600"><p id="yard-chargers" class="mb-2">Свободно: 2 из 4</p><button type="button" class="smart-btn">Забронировать</button></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Уровень 4: Инфраструктура района -->
+          <section id="tab-district" class="tab-section hidden space-y-5">
+            <header>
+              <p class="section-label">Уровень 4 · Инфраструктура района</p>
+              <h2 class="section-title mt-1">Общие пространства, спорт, коммерция, логистика</h2>
+              <p class="section-desc">Пространства и сервисы района в одном приложении</p>
+            </header>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-slate-100 text-slate-600">🏛</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Общие пространства</h3>
+                    <p class="card-subtitle">Коворкинг, переговорные, клубы</p>
+                  </div>
+                </div>
+                <div class="mt-4 text-sm text-slate-600"><p class="mb-2">Бронирование через консьерж</p><button type="button" data-tab-trigger="ecosystem" class="smart-btn">Перейти</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-emerald-100 text-emerald-700">⚽</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Спортплощадки</h3>
+                    <p class="card-subtitle">Футбол, теннис, тренажёры</p>
+                  </div>
+                </div>
+                <div class="mt-4 text-sm text-slate-600"><p class="mb-2">Расписание и запись</p><button type="button" class="smart-btn">Записаться</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-amber-100 text-amber-700">🏪</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Коммерческие зоны</h3>
+                    <p class="card-subtitle">Магазины, кафе, услуги</p>
+                  </div>
+                </div>
+                <div class="mt-4"><button type="button" data-tab-trigger="businesses" class="smart-btn">Каталог</button></div>
+              </article>
+              <article class="smart-card sm:col-span-2">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-sky-100 text-sky-600">📦</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Логистика</h3>
+                    <p class="card-subtitle">Постаматы, доставка, посылки</p>
+                  </div>
+                </div>
+                <div class="mt-4 grid gap-2 sm:grid-cols-2 text-sm text-slate-600"><div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5">Постамат 1 — 2 посылки</div><div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5">Постамат 2 — пусто</div><button type="button" class="smart-btn sm:col-span-2">Мои посылки</button></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Уровень 5: Цифровая экосистема -->
+          <section id="tab-ecosystem" class="tab-section hidden space-y-5">
+            <header>
+              <p class="section-label">Уровень 5 · Цифровая экосистема</p>
+              <h2 class="section-title mt-1">Единое приложение жителя</h2>
+              <p class="section-desc">Сервисы, консьерж, управление, коммуникации</p>
+            </header>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-sky-100 text-sky-600">🎩</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Консьерж</h3>
+                    <p class="card-subtitle">Вопросы, заявки, бронирование</p>
+                  </div>
+                </div>
+                <div class="mt-4"><button type="button" id="open-concierge" class="btn btn-primary w-full">Написать консьержу</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-slate-100 text-slate-600">🛠</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Управление</h3>
+                    <p class="card-subtitle">УК, ремонт, разрешения</p>
+                  </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2"><button type="button" data-tab-trigger="repairs" class="smart-btn">Ремонт</button><button type="button" data-tab-trigger="requests" class="smart-btn">Мои заявки</button></div>
+              </article>
+              <article class="smart-card">
+                <div class="flex items-start gap-3">
+                  <div class="card-icon bg-violet-100 text-violet-600">💬</div>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="card-title">Коммуникации</h3>
+                    <p class="card-subtitle">Новости дома, чат соседей</p>
+                  </div>
+                </div>
+                <div class="mt-4 text-sm text-slate-600"><p class="mb-2">Объявления и чат</p><button type="button" class="smart-btn">Новости</button></div>
+              </article>
+              <article class="smart-card sm:col-span-2 lg:col-span-3">
+                <h3 class="card-title mb-3">Быстрые сервисы</h3>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-tab-trigger="overview" class="smart-btn">О комплексе</button>
+                  <button type="button" data-tab-trigger="businesses" class="smart-btn">Коммерция и кафе</button>
+                  <button type="button" data-tab-trigger="repairs" class="smart-btn">Заявка на ремонт</button>
+                  <button type="button" data-tab-trigger="requests" class="smart-btn">Мои заявки</button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- О комплексе -->
+          <section id="tab-overview" class="tab-section hidden space-y-4">
+            <div
+              class="grid gap-4 lg:grid-cols-[minmax(0,2fr),minmax(0,1.3fr)]"
+            >
+              <article
+                class="rounded-3xl border border-slate-200 bg-white shadow-lg shadow-slate-200/80 p-5 sm:p-6"
+              >
+                <header class="flex items-center justify-between gap-3 mb-4">
+                  <div>
+                    <p
+                      class="text-xs font-medium uppercase tracking-[0.16em] text-sky-500"
+                    >
+                      О комплексе
+                    </p>
+                    <h2
+                      id="complex-name"
+                      class="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900"
+                    >
+                      Загружаем название комплекса…
+                    </h2>
+                  </div>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                  >
+                    <span
+                      class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_0_3px] shadow-emerald-500/40"
+                    ></span>
+                    Дом онлайн
+                  </span>
+                </header>
+                <p id="complex-description" class="text-sm text-slate-600 mb-4">
+                  Загрузка информации о жилом комплексе…
+                </p>
+                <dl
+                  class="grid gap-3 sm:grid-cols-2 text-sm text-slate-600 mb-4"
+                >
+                  <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-400">
+                      Адрес
+                    </dt>
+                    <dd id="complex-address" class="mt-0.5 font-medium text-slate-900">
+                      —
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-400">
+                      Управляющая компания
+                    </dt>
+                    <dd id="mc-name" class="mt-0.5 font-medium text-slate-900">—</dd>
+                  </div>
+                  <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-400">
+                      Телефон УК
+                    </dt>
+                    <dd id="mc-phone" class="mt-0.5 font-medium text-slate-900">—</dd>
+                  </div>
+                  <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-400">
+                      Email УК
+                    </dt>
+                    <dd id="mc-email" class="mt-0.5 font-medium break-all text-slate-900">
+                      —
+                    </dd>
+                  </div>
+                </dl>
+                <div>
+                  <h3
+                    class="text-xs uppercase tracking-[0.18em] text-slate-400 mb-2"
+                  >
+                    Инфраструктура
+                  </h3>
+                  <ul
+                    id="complex-amenities"
+                    class="grid gap-2 sm:grid-cols-2 text-sm"
+                  >
+                    <!-- наполняется JS -->
+                  </ul>
+                </div>
+              </article>
+
+              <aside
+                class="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-lg shadow-slate-200/80"
+              >
+                <div class="space-y-3">
+                  <div>
+                    <h3 class="text-sm font-semibold tracking-tight text-slate-900">
+                      Мой дом на карте
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      Приблизительное расположение вашего дома по заданным
+                      координатам.
+                    </p>
+                  </div>
+                  <div
+                    id="complex-map"
+                    class="map-panel border border-slate-200 rounded-2xl overflow-hidden bg-slate-100"
+                  ></div>
+                  <div class="flex items-center justify-between gap-2 mt-2">
+                    <button
+                      id="locate-me"
+                      class="inline-flex items-center justify-center rounded-xl bg-sky-500/90 text-sky-950 px-3 py-1.5 text-[11px] font-semibold shadow-md shadow-sky-500/40 hover:bg-sky-400 transition"
+                    >
+                      Определить моё местоположение
+                    </button>
+                    <p class="text-[11px] text-slate-500 max-w-[11rem]">
+                      Можно автозаполнить координаты для своего дома.
+                    </p>
+                  </div>
+                  <p class="text-[11px] text-slate-500">
+                    Координаты дома также можно скопировать из Яндекс или
+                    Google Карт и добавить ниже в блоке «Мои дома».
+                  </p>
+                </div>
+                <div class="pt-4 border-t border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between gap-3">
+                    <h3 class="text-sm font-semibold tracking-tight text-slate-900">
+                      Быстрые действия
+                    </h3>
+                  </div>
+                  <div class="space-y-2 text-sm">
+                    <button
+                      data-tab-trigger="repairs"
+                      class="quick-action-button w-full inline-flex items-center justify-between gap-2 rounded-xl bg-emerald-500 text-white px-3 py-2.5 font-medium shadow-lg shadow-emerald-400/60 hover:bg-emerald-400 transition"
+                    >
+                      <span>Оформить заявку на ремонт</span>
+                      <span
+                        class="text-xs bg-emerald-950/20 px-2 py-0.5 rounded"
+                      >
+                        3–5 минут
+                      </span>
+                    </button>
+                    <button
+                      data-tab-trigger="businesses"
+                      class="quick-action-button w-full inline-flex items-center justify-between gap-2 rounded-xl bg-slate-100 border border-slate-200 px-3 py-2.5 font-medium hover:border-slate-300 hover:bg-slate-50 transition"
+                    >
+                      <span>Найти кафе и сервисы в доме</span>
+                      <span
+                        class="text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-500"
+                      >
+                        1 этаж, 2 этаж
+                      </span>
+                    </button>
+                    <button
+                      data-tab-trigger="requests"
+                      class="quick-action-button w-full inline-flex items-center justify-between gap-2 rounded-xl bg-slate-100 border border-slate-200 px-3 py-2.5 font-medium hover:border-slate-300 hover:bg-slate-50 transition"
+                    >
+                      <span>Посмотреть статус заявок</span>
+                      <span
+                        class="text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-500"
+                      >
+                        онлайн‑решения
+                      </span>
+                    </button>
+                  </div>
+                </div>
+                <div class="pt-3 border-t border-slate-200 text-xs">
+                  <p class="text-slate-500 mb-1.5">
+                    Платформа работает в тестовом режиме. Для реальной
+                    эксплуатации потребуется подключение БД и авторизации
+                    жителей.
+                  </p>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- Мои дома / корпуса -->
+          <section class="space-y-4">
+            <div
+              class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-lg shadow-slate-200/80"
+            >
+              <header class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p
+                    class="text-xs font-medium uppercase tracking-[0.16em] text-sky-500"
+                  >
+                    Мои дома
+                  </p>
+                  <h2 class="mt-1 text-lg sm:text-xl font-semibold text-slate-900">
+                    Добавьте ещё дом или корпус
+                  </h2>
+                  <p class="text-sm text-slate-600 mt-1 max-w-xl">
+                    Здесь можно добавить свой дом с адресом и координатами.
+                    Выбранный дом будет отображаться на карте и использоваться
+                    как основной для работы с сервисами.
+                  </p>
+                </div>
+              </header>
+              <div
+                class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.7fr),minmax(0,1.3fr)]"
+              >
+                <div class="space-y-2 text-sm">
+                  <div
+                    id="complexes-list"
+                    class="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 min-h-[4rem]"
+                  >
+                    <!-- список домов рендерится через JS -->
+                    <p class="text-xs text-slate-500">
+                      Данные о домах загружаются…
+                    </p>
+                  </div>
+                </div>
+                <form
+                  id="complex-add-form"
+                  class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold tracking-tight text-slate-900">
+                      Добавить дом
+                    </h3>
+                    <span
+                      class="inline-flex items-center rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-slate-400 ring-1 ring-inset ring-slate-200"
+                      >для демо — без авторизации</span
+                    >
+                  </div>
+                  <div class="space-y-1">
+                    <label
+                      for="complex-add-name"
+                      class="text-xs font-medium text-slate-600"
+                      >Название дома</label
+                    >
+                    <input
+                      id="complex-add-name"
+                      type="text"
+                      required
+                      class="input-field"
+                      placeholder="Например: ЖК «Мой Дом», корпус 2"
+                    />
+                  </div>
+                  <div class="space-y-1">
+                    <label
+                      for="complex-add-address"
+                      class="text-xs font-medium text-slate-600"
+                      >Адрес</label
+                    >
+                    <input
+                      id="complex-add-address"
+                      type="text"
+                      required
+                      class="input-field"
+                      placeholder="Город, улица, дом"
+                    />
+                  </div>
+                  <div
+                    class="grid gap-3 sm:grid-cols-[minmax(0,1fr),minmax(0,1fr)]"
+                  >
+                    <div class="space-y-1">
+                      <label
+                        for="complex-add-lat"
+                        class="text-xs font-medium text-slate-600"
+                        >Широта</label
+                      >
+                      <input
+                        id="complex-add-lat"
+                        type="number"
+                        step="0.000001"
+                        required
+                        class="input-field"
+                        placeholder="55.75"
+                      />
+                    </div>
+                    <div class="space-y-1">
+                      <label
+                        for="complex-add-lng"
+                        class="text-xs font-medium text-slate-600"
+                        >Долгота</label
+                      >
+                      <input
+                        id="complex-add-lng"
+                        type="number"
+                        step="0.000001"
+                        required
+                        class="input-field"
+                        placeholder="37.61"
+                      />
+                    </div>
+                  </div>
+                  <div class="space-y-1">
+                    <label
+                      for="complex-add-description"
+                      class="text-xs font-medium text-slate-600"
+                      >Краткое описание (необязательно)</label
+                    >
+                    <textarea
+                      id="complex-add-description"
+                      rows="2"
+                      class="input-field resize-none"
+                      placeholder="Например: Мой основной дом, где я живу."
+                    ></textarea>
+                  </div>
+                  <div
+                    id="complex-add-status"
+                    class="text-[11px] text-slate-500 min-h-[1.3rem]"
+                  ></div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      type="submit"
+                      class="inline-flex items-center justify-center rounded-xl bg-sky-500 text-white px-4 py-2 text-xs font-semibold shadow-lg shadow-sky-400/60 hover:bg-sky-400 transition"
+                    >
+                      Сохранить дом и показать на карте
+                    </button>
+                    <p class="text-[11px] text-slate-500 max-w-xs">
+                      Эти данные пока хранятся только в памяти сервера и
+                      очищаются при его перезапуске.
+                    </p>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- Коммерция и сервисы -->
+          <section id="tab-businesses" class="tab-section hidden space-y-4">
+            <header class="flex items-center justify-between gap-3">
+              <div>
+                <p
+                  class="text-xs font-medium uppercase tracking-[0.16em] text-sky-500"
+                >
+                  Коммерция и сервисы
+                </p>
+                <h2 class="mt-1 text-xl sm:text-2xl font-semibold text-slate-900">
+                  Пространство на первом и втором этажах
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">
+                  Кафе, рестораны, сервисные компании и магазины, доступные
+                  жителям вашего комплекса. Вы можете связаться с ними напрямую
+                  через эту платформу.
+                </p>
+              </div>
+            </header>
+            <div
+              id="businesses-list"
+              class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              <!-- карточки будут добавлены JS -->
+            </div>
+          </section>
+
+          <!-- Ремонт и разрешения -->
+          <section id="tab-repairs" class="tab-section hidden space-y-4">
+            <header class="flex items-center justify-between gap-3">
+              <div>
+                <p
+                  class="text-xs font-medium uppercase tracking-[0.16em] text-amber-500"
+                >
+                  Ремонт и перепланировка
+                </p>
+                <h2 class="mt-1 text-xl sm:text-2xl font-semibold text-slate-900">
+                  Онлайн‑заявка на ремонт в квартире
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">
+                  Заполните форму, опишите работы и получите онлайн-разрешение
+                  от управляющей компании. Статусы и комментарии будут доступны
+                  в разделе «Мои заявки».
+                </p>
+              </div>
+            </header>
+            <div
+              class="grid gap-4 lg:grid-cols-[minmax(0,2fr),minmax(0,1.4fr)]"
+            >
+              <form
+                id="repair-form"
+                class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-lg shadow-slate-200/80"
+              >
+                <div
+                  class="grid gap-4 sm:grid-cols-[minmax(0,1.3fr),minmax(0,0.9fr)]"
+                >
+                  <div class="space-y-1.5">
+                    <label
+                      for="repair-residentName"
+                      class="text-xs font-medium text-slate-600"
+                      >ФИО</label
+                    >
+                    <input
+                      id="repair-residentName"
+                      type="text"
+                      required
+                      class="input-field"
+                      placeholder="Иванов Иван Иванович"
+                    />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label
+                      for="repair-apartment"
+                      class="text-xs font-medium text-slate-600"
+                      >Квартира</label
+                    >
+                    <input
+                      id="repair-apartment"
+                      type="text"
+                      required
+                      class="input-field"
+                      placeholder="Подъезд 2, кв. 145"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  class="grid gap-4 sm:grid-cols-[minmax(0,1.1fr),minmax(0,0.9fr)]"
+                >
+                  <div class="space-y-1.5">
+                    <label
+                      for="repair-phone"
+                      class="text-xs font-medium text-slate-600"
+                      >Телефон</label
+                    >
+                    <input
+                      id="repair-phone"
+                      type="tel"
+                      class="input-field"
+                      placeholder="+7 (___) ___-__-__"
+                    />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label
+                      for="repair-email"
+                      class="text-xs font-medium text-slate-600"
+                      >Email</label
+                    >
+                    <input
+                      id="repair-email"
+                      type="email"
+                      class="input-field"
+                      placeholder="example@mail.ru"
+                    />
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label
+                    for="repair-workType"
+                    class="text-xs font-medium text-slate-600"
+                    >Тип работ</label
+                  >
+                  <select
+                    id="repair-workType"
+                    required
+                    class="input-field"
+                  >
+                    <option value="">Выберите из списка</option>
+                    <option value="косметический ремонт">
+                      Косметический ремонт
+                    </option>
+                    <option value="перепланировка">
+                      Перепланировка (перенос стен, проемов)
+                    </option>
+                    <option value="шумные работы">
+                      Шумные работы (перфоратор, штробление и т.п.)
+                    </option>
+                    <option value="инженерные системы">
+                      Инженерные системы (электрика, отопление, водоснабжение)
+                    </option>
+                    <option value="другое">Другое</option>
+                  </select>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label
+                    for="repair-description"
+                    class="text-xs font-medium text-slate-600"
+                    >Описание работ</label
+                  >
+                  <textarea
+                    id="repair-description"
+                    rows="4"
+                    required
+                    class="input-field resize-none"
+                    placeholder="Опишите, какие работы планируете выполнить, какие стены/перегородки затрагиваются, есть ли перенос мокрых зон и т.п."
+                  ></textarea>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label
+                    for="repair-preferredDates"
+                    class="text-xs font-medium text-slate-600"
+                    >Желаемые сроки / время работ (необязательно)</label
+                  >
+                  <textarea
+                    id="repair-preferredDates"
+                    rows="2"
+                    class="input-field resize-none"
+                    placeholder="Например: будние дни с 10:00 до 19:00, ориентировочно с 10 по 25 мая."
+                  ></textarea>
+                </div>
+
+                <div
+                  id="repair-status"
+                  class="text-xs text-slate-500 min-h-[1.5rem]"
+                ></div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="submit"
+                    class="inline-flex items-center justify-center rounded-xl bg-amber-400 text-amber-950 px-4 py-2.5 text-sm font-semibold shadow-lg shadow-amber-300/70 hover:bg-amber-300 transition"
+                  >
+                    Отправить заявку на согласование
+                  </button>
+                  <p class="text-xs text-slate-500 max-w-md">
+                    Нажимая кнопку, вы подтверждаете корректность указанных
+                    данных. Управляющая компания может запросить дополнительные
+                    документы (проект, согласования, техническое заключение).
+                  </p>
+                </div>
+              </form>
+
+              <div
+                class="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6 shadow-md shadow-slate-200/80 text-sm text-slate-600"
+              >
+                <h3 class="text-sm font-semibold tracking-tight mb-1.5">
+                  Как работает онлайн‑разрешение
+                </h3>
+                <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+                  <li>Вы заполняете заявку на ремонт или перепланировку.</li>
+                  <li>
+                    Управляющая компания проверяет соответствие работ нормам и
+                    документации дома.
+                  </li>
+                  <li>
+                    При необходимости с вами связываются для уточнения деталей
+                    или запроса документов.
+                  </li>
+                  <li>
+                    Вы получаете решение онлайн: «Согласовано», «Требует
+                    доработки» или «Отказано» с указанием причин.
+                  </li>
+                </ol>
+                <div
+                  class="rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 text-xs text-amber-200"
+                >
+                  В демонстрационной версии все данные хранятся в памяти
+                  сервера и очищаются при его перезапуске. Для боевого режима
+                  потребуется база данных и система авторизации жителей.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Мои заявки -->
+          <section id="tab-requests" class="tab-section hidden space-y-4">
+            <header class="flex items-center justify-between gap-3">
+              <div>
+                <p
+                  class="text-xs font-medium uppercase tracking-[0.16em] text-emerald-600"
+                >
+                  Онлайн‑решения по ремонту
+                </p>
+                <h2 class="mt-1 text-xl sm:text-2xl font-semibold text-slate-900">
+                  Статусы заявок и история согласования
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">
+                  Здесь вы можете посмотреть отправленные заявки на ремонт или
+                  перепланировку и увидеть текущий статус рассмотрения.
+                </p>
+              </div>
+            </header>
+            <div
+              id="requests-list"
+              class="space-y-2 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-lg shadow-slate-200/80 text-sm"
+            >
+              <p id="requests-empty" class="text-slate-400">
+                Пока нет ни одной заявки. Отправьте первую в разделе «Ремонт и
+                разрешения».
+              </p>
+              <div id="requests-items" class="space-y-3">
+                <!-- заполняется JS -->
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+          <span>© 2025 Единое приложение жителя. Демо-режим.</span>
+          <span class="flex items-center gap-3">
+            <a href="#">Политика конфиденциальности</a>
+            <a href="#">Помощь</a>
+          </span>
+        </div>
+      </footer>
+
+      <!-- Модальное окно консьержа -->
+      <div id="concierge-modal" class="fixed inset-0 z-40 hidden flex items-center justify-center modal-backdrop">
+        <div class="w-full max-w-md modal-panel bg-white p-5 sm:p-6 mx-4">
+          <header class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <p class="section-label text-sky-600">Консьерж-сервис</p>
+              <h3 class="mt-1 text-lg font-semibold tracking-tight text-slate-900">Написать консьержу</h3>
+            </div>
+            <button id="concierge-modal-close" class="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition" aria-label="Закрыть">✕</button>
+          </header>
+          <form id="concierge-form" class="space-y-3 text-sm">
+            <div class="space-y-1">
+              <label for="concierge-topic" class="text-xs font-medium text-slate-600">Тема</label>
+              <select id="concierge-topic" class="input-field">
+                <option value="booking">Бронирование пространства</option>
+                <option value="question">Вопрос по сервисам</option>
+                <option value="request">Заявка</option>
+                <option value="other">Другое</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="concierge-message" class="text-xs font-medium text-slate-600">Сообщение</label>
+              <textarea id="concierge-message" rows="4" required class="input-field resize-none" placeholder="Опишите ваш запрос..."></textarea>
+            </div>
+            <div id="concierge-status" class="text-xs text-slate-500 min-h-[1.5rem]"></div>
+            <button type="submit" class="btn btn-primary w-full">Отправить</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Модальное окно для связи с коммерческими объектами -->
+      <div
+        id="business-modal"
+        class="fixed inset-0 z-40 hidden flex items-center justify-center modal-backdrop"
+      >
+        <div class="w-full max-w-md modal-panel bg-white p-5 sm:p-6 mx-4"
+        >
+          <header class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <p
+                class="text-[11px] font-medium uppercase tracking-[0.18em] text-sky-600"
+              >
+                Связаться с организацией
+              </p>
+              <h3
+                id="business-modal-name"
+                class="mt-1 text-lg font-semibold tracking-tight"
+              >
+                —
+              </h3>
+              <p
+                id="business-modal-type"
+                class="text-xs text-slate-400 mt-0.5"
+              >
+                —
+              </p>
+            </div>
+            <button
+              id="business-modal-close"
+              class="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+              aria-label="Закрыть"
+            >
+              ✕
+            </button>
+          </header>
+          <form id="business-contact-form" class="space-y-3 text-sm">
+            <div
+              class="grid gap-3 sm:grid-cols-[minmax(0,1.2fr),minmax(0,0.8fr)]"
+            >
+              <div class="space-y-1">
+                <label
+                  for="business-residentName"
+                  class="text-xs font-medium text-slate-600"
+                  >ФИО</label
+                >
+                <input
+                  id="business-residentName"
+                  type="text"
+                  required
+                  class="input-field"
+                  placeholder="Иванов Иван"
+                />
+              </div>
+              <div class="space-y-1">
+                <label
+                  for="business-apartment"
+                  class="text-xs font-medium text-slate-600"
+                  >Квартира</label
+                >
+                <input
+                  id="business-apartment"
+                  type="text"
+                  required
+                  class="input-field"
+                  placeholder="Подъезд 1, кв. 45"
+                />
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label
+                for="business-phone"
+                class="text-xs font-medium text-slate-600"
+                >Телефон (необязательно)</label
+              >
+              <input
+                id="business-phone"
+                type="tel"
+                class="input-field"
+                placeholder="+7 (___) ___-__-__"
+              />
+            </div>
+            <div class="space-y-1">
+              <label
+                for="business-message"
+                class="text-xs font-medium text-slate-600"
+                >Сообщение</label
+              >
+              <textarea
+                id="business-message"
+                rows="3"
+                required
+                class="input-field resize-none"
+                placeholder="Например: хочу сделать заказ на самовывоз, интересует бизнес-ланч. Или: уточнить стоимость услуги."
+              ></textarea>
+            </div>
+            <div
+              id="business-status"
+              class="text-xs text-slate-500 min-h-[1.5rem]"
+            ></div>
+            <div class="flex justify-between items-center gap-2 pt-1">
+              <button
+                type="submit"
+                class="inline-flex items-center justify-center rounded-xl bg-blue-500 text-blue-950 px-4 py-2 text-sm font-semibold shadow-lg shadow-blue-500/40 hover:bg-blue-400 transition"
+              >
+                Отправить обращение
+              </button>
+              <p class="text-[11px] text-slate-500 max-w-[11rem]">
+                Контакты организации также доступны в карточке на вкладке
+                «Коммерция и сервисы».
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
+
